@@ -1,0 +1,30 @@
+[
+  {
+    "key": "sku",
+    "label": "SKU",
+    "type": "text",
+    "required": true,
+    "unique": true
+  },
+  {
+    "key": "title",
+    "label": "Product name",
+    "type": "text",
+    "required": true,
+    "unique": false
+  },
+  {
+    "key": "quantity",
+    "label": "Stock",
+    "type": "integer",
+    "required": true,
+    "unique": false
+  },
+  {
+    "key": "price",
+    "label": "Unit price",
+    "type": "number",
+    "required": false,
+    "unique": false
+  }
+]

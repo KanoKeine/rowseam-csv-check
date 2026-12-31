@@ -1,0 +1,98 @@
+# Rowseam CSV Check
+
+Validate a customer CSV locally, report the source lines that need attention and generate a blank template with its own offline checker. Plain JavaScript, Node.js 20+ and no package installation.
+
+[Try the inventory example in your browser](https://rowseam.kanokeine.chatgpt.site/csv-template-generator/?from=github#try-csv) · [Check an existing CSV](https://rowseam.kanokeine.chatgpt.site/csv-validator/?from=github) · [中文说明](README.zh-CN.md)
+
+## Reproduce a small import failure
+
+A supplier exports five products. Two rows share an SKU. A third contains half a unit of stock. A plain column-count check will accept all five rows.
+
+```sh
+git clone https://github.com/KanoKeine/rowseam-csv-check.git
+cd rowseam-csv-check
+node check.mjs check fixtures/fields.json fixtures/needs-review.csv
+```
+
+The first command that checks data intentionally exits with code 1.
+
+```text
+2 passed · 3 need attention · 3 issues
+3 · SKU · Also on line 4. Check which value should change.
+4 · SKU · Also on line 3. Check which value should change.
+5 · Stock · Use a whole number.
+```
+
+Both copies of the SKU are flagged so you can decide which row to edit. Compare [the source](fixtures/needs-review.csv) with [the confirmed corrections](fixtures/corrected.csv), then run the check again.
+
+```sh
+node check.mjs check fixtures/fields.json fixtures/corrected.csv
+```
+
+The result is `5 passed · 0 need attention · 0 issues`. All fixture records are synthetic.
+
+## Give a client a blank CSV and a way to check it
+
+```sh
+node check.mjs build fixtures/fields.json client-files
+```
+
+Use a new directory for each build. The command refuses to overwrite an existing one.
+
+| File | How to use it |
+| --- | --- |
+| `template.csv` | Make a copy. Preserve every heading and import IDs as text to keep leading zeros. |
+| `README.txt` | Read the instructions and rules for each column. |
+| `check.html` | Open the local file in a desktop browser, select a filled CSV and download a list of issues. |
+
+Review the headings before sharing the three files. The checker contains the public headings and rules. It excludes aliases, internal field keys and source records. It does not need a server, upload the CSV or send telemetry. A link back to the template builder opens only when clicked. The client returns the corrected CSV through your agreed channel.
+
+You can use these generated files with your clients. If an organization blocks HTML attachments, send just the CSV and instructions, and run the check locally when the file comes back.
+
+## Use your own columns
+
+Start with [fields.json](fixtures/fields.json) or [design a field list in the browser](https://rowseam.kanokeine.chatgpt.site/csv-template-generator/?from=github). A minimal example follows.
+
+```json
+[
+  { "label": "Member ID", "type": "text", "required": true, "unique": true },
+  { "label": "Joined", "type": "date", "required": true },
+  { "label": "Email", "type": "email" }
+]
+```
+
+- Use a JSON array with 1–64 distinct headings. Use a single line per label, up to 128 UTF-16 code units. Avoid formula-like prefixes and names differing only in punctuation, spacing or case.
+- Available types are `text` (default), `integer`, `number`, `date` and `email`. Use a period for decimals and a real `YYYY-MM-DD` calendar day for dates. Email checks cover basic syntax only.
+- Both `required` and `unique` default to false. Uniqueness is per column within this file. It skips blank values and compares trimmed, Unicode-normalized, lowercased text. `007` and `7` remain distinct.
+- Every heading, even for an optional value, must appear exactly once. Order can change. Surrounding whitespace and case do not affect matches. Extra columns fail the check. Optional `key` and `aliases` from a Rowseam configuration do not change header matching.
+- The checker reads a comma-separated UTF-8 file, with or without a BOM, up to 2 MiB, 5,000 records and 64 columns. Each cell can contain up to 32,768 UTF-16 code units. Quote commas and line breaks with double quotes, and double a literal quote inside a quoted value. Empty physical lines outside quotes are skipped.
+- Line numbers are counted from 1 in the original text, including the headings. A record with an embedded newline is identified by its opening line.
+
+## Automate a local check
+
+```sh
+node check.mjs check fixtures/fields.json fixtures/needs-review.csv --json
+node check.mjs check fixtures/fields.json fixtures/corrected.csv --zh
+node --test tests/check.test.mjs
+```
+
+The CLI exits with `0` for success, `1` for row issues or `2` for malformed input, schema errors or setup problems. `--json` returns totals and up to 1,000 issues, each with a line, column, rule and message. Totals include all issues. The text view lists up to 40. Pass `--zh` to either command for Chinese messages and instructions. This leaves your column names alone.
+
+For existing JavaScript projects, the checker is a standalone ES module.
+
+```js
+import { readFileSync } from 'node:fs'
+import { decode, inspectCSV } from './src/check.mjs'
+
+const fields = JSON.parse(readFileSync('fixtures/fields.json', 'utf8'))
+const csv = decode(readFileSync('fixtures/needs-review.csv'))
+const result = inspectCSV(fields, csv)
+console.log(result.invalid, result.issues.map(issue => issue.line))
+// 3 [ 3, 4, 5 ]
+```
+
+Malformed files throw an error. Validate your own business rules again before saving records. Do not paste real customer files or private headings into public issues.
+
+## Related tools
+
+[Follow the five-row walkthrough](https://rowseam.kanokeine.chatgpt.site/guides/send-csv-template/?from=github) or [try interactive column mapping and row editing](https://rowseam.kanokeine.chatgpt.site/?from=github&demo=file#import). This repository provides the free checker. The editable Vue 3 and React importer components are a separate US$29 source kit.

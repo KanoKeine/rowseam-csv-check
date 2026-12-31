@@ -1,0 +1,9 @@
+{
+  "name": "rowseam-csv-check",
+  "description": "Validate customer CSV files locally and build a portable offline checker from a field list.",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test tests/*.test.mjs" },
+  "engines": { "node": ">=20" }
+}

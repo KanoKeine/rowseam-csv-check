@@ -1,0 +1,80 @@
+# Rowseam CSV 检查工具
+
+用一份字段清单在本地检查 CSV，找出有问题的原始行号。还可以给客户生成空白表格、填写说明和离线检查页。运行命令需要 Node.js 20 或更高版本，无需安装依赖。
+
+[在浏览器试用库存示例](https://rowseam.kanokeine.chatgpt.site/zh/csv-template-generator/?from=github#try-csv) · [直接检查已有的 CSV](https://rowseam.kanokeine.chatgpt.site/zh/csv-validator/?from=github) · [English](README.md)
+
+## 复现一张能打开但有问题的库存表
+
+示例有五件商品，其中两行商品编码相同，另有一行库存是半件。只看列数发现不了这些问题。以下示例均为虚构数据。
+
+```sh
+git clone https://github.com/KanoKeine/rowseam-csv-check.git
+cd rowseam-csv-check
+node check.mjs check fixtures/fields.json fixtures/needs-review.csv --zh
+```
+
+第一次检查应返回退出码 1，并得到以下结果。
+
+```text
+2 行通过 · 3 行待修改 · 3 个问题
+3 · SKU · 与第 4 行重复，核实后修改。
+4 · SKU · 与第 3 行重复，核实后修改。
+5 · Stock · 请填写整数。
+```
+
+工具把重复的两条记录同时标出来。核实后再决定应该改哪条。对照[问题文件](fixtures/needs-review.csv)和[修正文件](fixtures/corrected.csv)，运行下面的命令，五行都将通过。
+
+```sh
+node check.mjs check fixtures/fields.json fixtures/corrected.csv --zh
+```
+
+## 生成客户填写包
+
+```sh
+node check.mjs build fixtures/fields.json client-files --zh
+```
+
+请使用不存在的新目录，命令不会覆盖旧目录。生成后核对列名，把以下三个文件交给填写方。
+
+| 文件 | 用法 |
+| --- | --- |
+| `template.csv` | 复制一份填写，保留全部表头。编号列按文本导入，避免丢掉开头的零。 |
+| `README.txt` | 按逐列说明填写，另存为逗号分隔的 UTF-8 CSV。 |
+| `check.html` | 在桌面浏览器打开，选择填好的文件，按原始行号修正，重新检查。 |
+
+可以将生成的三个文件用于客户项目。离线页包含公开列名和规则，不包含原始数据行、开发用键名和别名。无需服务器，不会上传或自动提交文件，也不统计操作。只有点击制作模板的链接时才会访问网站。填完后请按约定的方式交回 CSV。如果对方无法接收 HTML 附件，可以只发空白表和说明，收回后再用命令行检查。
+
+## 换成自己的列名
+
+可以修改 [fields.json](fixtures/fields.json)，也可在[模板生成器](https://rowseam.kanokeine.chatgpt.site/zh/csv-template-generator/?from=github)配置后保存 JSON。
+
+```json
+[
+  { "label": "会员编号", "type": "text", "required": true, "unique": true },
+  { "label": "加入日期", "type": "date", "required": true },
+  { "label": "联系邮箱", "type": "email" }
+]
+```
+
+- 使用 1 至 64 列。每个表头单行，最多 128 个 UTF-16 代码单元。请避开公式前缀和仅大小写、空格或常见分隔符不同的名称。
+- 可选类型有文本 `text`、整数 `integer`、数字 `number`、日期 `date`、邮箱 `email`。默认文本。日期为有效的 `YYYY-MM-DD`，小数用英文句点。邮箱仅检查基本格式。
+- 必填 `required` 和不重复 `unique` 默认关闭。查重只比较本文件内同一列的非空值，忽略两端空白与大小写，进行 Unicode 归一化。`007` 和 `7` 仍是不同编号。
+- 所有表头都要保留一次，不能多列。列顺序可调，列名忽略首尾空白和大小写。Rowseam 配置中可选的 `key` 与 `aliases` 不参与这里的列名匹配。
+- 文件限逗号分隔的 UTF-8 CSV，支持 BOM，最多 2 MiB、5,000 条记录、64 列，每格最多 32,768 个 UTF-16 代码单元。含换行或逗号的值用双引号包裹，内部双引号写成两个。忽略引号外的空白行。
+- 行号从 1 开始，包含表头和引号中的换行。跨行记录显示起始行号。
+
+## 获取结构化结果
+
+```sh
+node check.mjs check fixtures/fields.json fixtures/needs-review.csv --json --zh
+node --test tests/check.test.mjs
+```
+
+退出码 0 表示通过或生成成功，1 表示存在行问题，2 表示输入、配置或运行条件有误。`--json` 输出总数和最多 1,000 个问题的行号、列名、规则和建议。文字模式最多列出 40 个。去掉 `--zh` 即为英文提示。界面语言不会改动表头。
+
+要在自己的 JavaScript 中调用，请参照[英文说明中的模块示例](README.md#automate-a-local-check)。入库前仍须在服务端校验业务规则。请勿将真实客户文件或私有字段发到公开的 Issue。
+
+[库存示例实操教程](https://rowseam.kanokeine.chatgpt.site/zh/guides/send-csv-template/?from=github) · [匹配列名、直接修改问题行](https://rowseam.kanokeine.chatgpt.site/zh/?from=github&demo=file#import)
+
+本仓库只提供免费的独立检查工具。Vue 3 和 React 两套可编辑导入组件由单独的 29 美元源码包提供。
