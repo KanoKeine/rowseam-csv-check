@@ -6,6 +6,8 @@ Validate a customer CSV locally, report the source lines that need attention and
 
 **[Download the offline practice kit · 26 KB](https://github.com/KanoKeine/rowseam-csv-check/releases/download/v1.0.0/Rowseam-CSV-Check-1.0.0.zip)**. Extract it, open `en/check.html` and select `needs-review.csv`, then `corrected.csv`. No installation is needed. Both CSVs use fictional products.
 
+[React · blank stock and zero](examples/StockReview.jsx) · [Vue 3 · duplicate SKUs](examples/DuplicateSkus.vue)
+
 ## Run eight CSV import tests
 
 **Which line contains the invalid stock count?** In [case 05](https://rowseam.kanokeine.chatgpt.site/csv-import-test-files/?from=github#case-05) the product name spans two lines. The second record starts on line 4, where the count is `7.5`. The sample inventory rule requires whole units.
@@ -35,6 +37,21 @@ Paste [DuplicateSkus.vue](examples/DuplicateSkus.vue) into `App.vue` in the [Vue
 | `00128` after reversing the list | 1 of 3 | 3 and 4 |
 
 Clear the plate code and only line 3 should say **Required**. Try `72` and all three should pass. This exercise treats IDs as text. Use the [same three products in the browser importer](https://rowseam.kanokeine.chatgpt.site/?from=github&demo=products&case=04&ui=vue#import) to compare the warnings. Run `node --test tests/sku-edits.test.mjs` for the checker's expected results, independently of Vue.
+
+## Keep an empty stock count in React
+
+Use [StockReview.jsx](examples/StockReview.jsx) as `App.jsx` in a React 18+ starter, or [open the same three products in the free React importer](https://rowseam.kanokeine.chatgpt.site/?from=github&demo=products&case=06&ui=react#import) and choose **Review rows**. The small component starts with the parsed rows from [case 06](fixtures/import-cases.json). It only checks product names and stock.
+
+| Try this edit | Ready | Reason |
+| --- | --- | --- |
+| Load the example | 1 of 3 | The glass has a recorded count of `0`. The pitcher count and the product name on line 4 are missing. |
+| Enter `0` on line 3 | 2 of 3 | Line 4 still needs a product name. |
+| Name line 4 `Carafe` | 3 of 3 | Both required fields now have values. |
+| Clear line 3 stock again | 2 of 3 | The missing count needs a decision. |
+
+`Number('')` gives `0`. Keep the input text in state, trim a copy and check for a blank before testing the integer syntax. Here the integer rule accepts a sign. Apply any minimum or maximum separately. The counts above use fictional records. Check actual stock before filling a blank.
+
+Run `node --test tests/stock-edits.test.mjs` to verify these expectations against the CSV checker without installing React.
 
 ## Reproduce a small import failure
 

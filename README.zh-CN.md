@@ -6,6 +6,8 @@
 
 **[下载离线练习包 · 26 KB](https://github.com/KanoKeine/rowseam-csv-check/releases/download/v1.0.0/Rowseam-CSV-Check-1.0.0.zip)**。解压后打开 `zh/check.html`，先选同目录下的 `needs-review.csv`，再选 `corrected.csv`。无需安装，所有商品均为虚构示例。
 
+[React 示例 · 空白与零](examples/StockReview.jsx) · [Vue 3 示例 · 重复货号](examples/DuplicateSkus.vue)
+
 ## 用八份 CSV 测试导入器
 
 **只有两条记录，为什么库存错在第 4 行？** [第 05 份 CSV](https://rowseam.kanokeine.chatgpt.site/zh/csv-import-test-files/?from=github#case-05) 的第一个品名占了两行。第二条记录从第 4 行开始，库存填了 `7.5`，这张库存表要求按整件计数。
@@ -35,6 +37,21 @@ node --test tests/cases.test.mjs
 | 先倒序再填 `00128` | 1 / 3 | 3 和 4 |
 
 清空餐盘货号，只有第 3 行提示必填。改填 `72` 就全部通过，因为编号按文本比较。可以在[在线导入器](https://rowseam.kanokeine.chatgpt.site/zh/?from=github&demo=products&case=04&ui=vue#import)用相同三件商品核对。执行 `node --test tests/sku-edits.test.mjs` 可单独核对检查器预期结果，不需要安装 Vue。
+
+## 用 React 区分空白库存和零库存
+
+在 React 18 或更新版本的示例项目中用 [StockReview.jsx](examples/StockReview.jsx) 替换 `App.jsx`，也可以[用免费 React 导入器打开同一份样例](https://rowseam.kanokeine.chatgpt.site/zh/?from=github&demo=products&case=06&ui=react#import)，点「核对数据」。小组件从[第 6 份 CSV](fixtures/import-cases.json) 解析后的三行开始，只检查品名和库存。
+
+| 操作 | 通过数 | 原因 |
+| --- | --- | --- |
+| 打开示例 | 1 / 3 | 玻璃杯已清点，库存为 `0`。第 3 行没填库存，第 4 行缺少品名。 |
+| 把第 3 行库存改为 `0` | 2 / 3 | 只剩第 4 行缺少品名。 |
+| 给第 4 行填上 `Carafe` | 3 / 3 | 两处缺失都已补齐。 |
+| 再清空第 3 行库存 | 2 / 3 | 这行需要重新核对。 |
+
+`Number('')` 会得到 `0`。在组件状态里保留输入原文，另取一份去掉首尾空白，先检查必填，再判断是不是整数。示例允许整数带正负号，需要限制库存范围时请另加规则。以上商品均为虚构示例，真实库存必须先核实再填。
+
+执行 `node --test tests/stock-edits.test.mjs` 可单独验证 CSV 检查器的预期结果，无需安装 React。
 
 ## 复现一张能打开但有问题的库存表
 
