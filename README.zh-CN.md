@@ -6,6 +6,18 @@
 
 **[下载离线练习包 · 26 KB](https://github.com/KanoKeine/rowseam-csv-check/releases/download/v1.0.0/Rowseam-CSV-Check-1.0.0.zip)**。解压后打开 `zh/check.html`，先选同目录下的 `needs-review.csv`，再选 `corrected.csv`。无需安装，所有商品均为虚构示例。
 
+## 用八份 CSV 测试导入器
+
+[在浏览器中跑检查，下载八个原始文件](https://rowseam.kanokeine.chatgpt.site/zh/csv-import-test-files/?from=github)。包含前导零、引号内逗号、列顺序变化、重复编号、跨行单元格、必填项空缺、额外列和引号未闭合。最后两个文件应该被拒绝。ZIP 里另附字段规则和预期结果。
+
+也可以克隆仓库，直接执行下面的测试，无需安装依赖。
+
+```sh
+node --test tests/cases.test.mjs
+```
+
+[import-cases.json](fixtures/import-cases.json) 存放每份 CSV 的原文和预期结果。正常文件可核对编号、可用行数和具体问题，格式出错的文件可核对停止原因。要测自己的导入器，把 [cases.mjs](src/cases.mjs) 中的 `observe` 换成对你项目的调用。第 05 份文件里，表头算第 1 行，第一件商品的名称占两行，第二件商品从**原文件第 4 行**开始。
+
 ## 复现一张能打开但有问题的库存表
 
 示例有五件商品，其中两行商品编码相同，另有一行库存是半件。只看列数发现不了这些问题。以下示例均为虚构数据。

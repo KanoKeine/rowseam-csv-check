@@ -1,0 +1,190 @@
+[
+  {
+    "file": "01-leading-zeros.csv",
+    "title": {
+      "en": "Keep 0012 and 12 distinct",
+      "zh": "0012 和 12 是两个货号"
+    },
+    "csv": "SKU,Product name,Stock,Unit price\n0012,Blue cup,0,12.50\n12,White cup,7,8\n",
+    "note": {
+      "en": "Two rows. Both IDs stay text, and zero is valid stock.",
+      "zh": "保留两行。编号按文本比较，库存为零也有效。"
+    },
+    "expected": {
+      "pass": 2,
+      "ids": [
+        "0012",
+        "12"
+      ],
+      "issues": []
+    }
+  },
+  {
+    "file": "02-quoted-comma.csv",
+    "title": {
+      "en": "Read a comma and a literal quote",
+      "zh": "读出品名里的逗号和双引号"
+    },
+    "csv": "SKU,Product name,Stock,Unit price\n0210,\"Cup, 6\"\" wide\",4,5.75\n",
+    "note": {
+      "en": "One record. The product name is Cup, 6\" wide.",
+      "zh": "一条记录，品名为 Cup, 6\" wide。"
+    },
+    "expected": {
+      "pass": 1,
+      "ids": [
+        "0210"
+      ],
+      "issues": [],
+      "firstProduct": "Cup, 6\" wide"
+    }
+  },
+  {
+    "file": "03-reordered-columns.csv",
+    "title": {
+      "en": "Match by header after a reorder",
+      "zh": "调换列顺序后按表头匹配"
+    },
+    "csv": "Stock,SKU,Unit price,Product name\n6,0078,9.95,Tea plate\n2,0079,,糖罐\n",
+    "note": {
+      "en": "Two rows. The first SKU is 0078 and its stock is 6. The second price can be blank.",
+      "zh": "两行均通过。第一条货号为 0078，库存为 6。第二条单价允许留空。"
+    },
+    "expected": {
+      "pass": 2,
+      "ids": [
+        "0078",
+        "0079"
+      ],
+      "issues": [],
+      "stock": [
+        "6",
+        "2"
+      ],
+      "firstProduct": "Tea plate"
+    }
+  },
+  {
+    "file": "04-duplicate-keys.csv",
+    "title": {
+      "en": "Flag both sides of a duplicate",
+      "zh": "重复货号的两行都要标出"
+    },
+    "csv": "SKU,Product name,Stock,Unit price\n00072,Teapot,12,58.50\n00072,Breakfast plate,9,21\n00128,Stoneware bowl,25,22.50\n",
+    "note": {
+      "en": "Lines 2 and 3 share 00072. Only the bowl is ready. Decide which code to change before importing.",
+      "zh": "第 2、3 行货号都是 00072。只有碗可以直接导入，先核实哪件商品需要更换货号。"
+    },
+    "expected": {
+      "pass": 1,
+      "ids": [
+        "00072",
+        "00072",
+        "00128"
+      ],
+      "issues": [
+        [
+          2,
+          "SKU",
+          "duplicate"
+        ],
+        [
+          3,
+          "SKU",
+          "duplicate"
+        ]
+      ]
+    }
+  },
+  {
+    "file": "05-multiline.csv",
+    "title": {
+      "en": "Count lines across a wrapped name",
+      "zh": "跨行品名之后仍指向正确行号"
+    },
+    "csv": "SKU,Product name,Stock,Unit price\n0020,\"Tea set\nwith tray\",1,24\n0021,Linen napkin,7.5,2\n",
+    "note": {
+      "en": "Two records occupy three lines. The stock error belongs on physical line 4.",
+      "zh": "两条记录占三行。库存错误位于原始文件第 4 行。"
+    },
+    "expected": {
+      "pass": 1,
+      "ids": [
+        "0020",
+        "0021"
+      ],
+      "issues": [
+        [
+          4,
+          "Stock",
+          "integer"
+        ]
+      ],
+      "firstProduct": "Tea set\nwith tray"
+    }
+  },
+  {
+    "file": "06-missing-required.csv",
+    "title": {
+      "en": "Distinguish a blank from a zero",
+      "zh": "区分空值和零"
+    },
+    "csv": "SKU,Product name,Stock,Unit price\n0801,Glass,0,\n0802,Pitcher,,12\n0803,,7,0\n",
+    "note": {
+      "en": "Line 2 passes. Line 3 lacks stock and line 4 lacks a product name.",
+      "zh": "第 2 行可用。第 3 行缺库存，第 4 行缺商品名称。"
+    },
+    "expected": {
+      "pass": 1,
+      "ids": [
+        "0801",
+        "0802",
+        "0803"
+      ],
+      "issues": [
+        [
+          3,
+          "Stock",
+          "required"
+        ],
+        [
+          4,
+          "Product name",
+          "required"
+        ]
+      ]
+    }
+  },
+  {
+    "file": "07-extra-column.csv",
+    "title": {
+      "en": "Stop on an extra column",
+      "zh": "多出一列时停止解析"
+    },
+    "csv": "SKU,Product name,Stock,Unit price\n0011,Cup,7,4.00\n0012,Blue, large,6,8.50\n",
+    "note": {
+      "en": "Stop at line 3. Five cells appear under four headings. Quote the name containing a comma.",
+      "zh": "第 3 行有五个单元格，表头只有四列。需为含逗号的品名加双引号。"
+    },
+    "expected": {
+      "reject": "width",
+      "line": 3
+    }
+  },
+  {
+    "file": "08-unclosed-quote.csv",
+    "title": {
+      "en": "Catch a missing closing quote",
+      "zh": "识别未闭合的引号"
+    },
+    "csv": "SKU,Product name,Stock,Unit price\n0091,\"Tall jar,4,9",
+    "note": {
+      "en": "The quote opened on line 2 never closes. Reject the file before importing any records.",
+      "zh": "第 2 行的引号未闭合，先修正文件再导入。"
+    },
+    "expected": {
+      "reject": "quote",
+      "line": 2
+    }
+  }
+]

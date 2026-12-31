@@ -6,6 +6,18 @@ Validate a customer CSV locally, report the source lines that need attention and
 
 **[Download the offline practice kit · 26 KB](https://github.com/KanoKeine/rowseam-csv-check/releases/download/v1.0.0/Rowseam-CSV-Check-1.0.0.zip)**. Extract it, open `en/check.html` and select `needs-review.csv`, then `corrected.csv`. No installation is needed. Both CSVs use fictional products.
 
+## Run eight CSV import tests
+
+[Run the browser checks and get the eight files](https://rowseam.kanokeine.chatgpt.site/csv-import-test-files/?from=github). The set covers leading zeros, quoted commas, shuffled columns, duplicate IDs, a multiline field, missing values, an extra column and a missing closing quote. In the last two cases, rejection is the expected behavior. The ZIP includes the CSVs, field rules and expected results.
+
+For a test runner with no external dependencies, clone this repository and run:
+
+```sh
+node --test tests/cases.test.mjs
+```
+
+Each entry in [import-cases.json](fixtures/import-cases.json) pairs the source text with the expected IDs, passing row count and line-level issues, or the expected reason for stopping. To compare another importer, adapt `observe` in [cases.mjs](src/cases.mjs). In case 05 the second record starts on **physical line 4** because the first product name takes two lines. The header is line 1.
+
 ## Reproduce a small import failure
 
 A supplier exports five products. Two rows share an SKU. A third contains half a unit of stock. A plain column-count check will accept all five rows.
