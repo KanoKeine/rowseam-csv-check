@@ -24,6 +24,18 @@ node --test tests/cases.test.mjs
 
 [import-cases.json](fixtures/import-cases.json) 存放每份 CSV 的原文和预期结果。正常文件可核对编号、可用行数和具体问题，格式出错的文件可核对停止原因。要测自己的导入器，把 [cases.mjs](src/cases.mjs) 中的 `observe` 换成对你项目的调用。表头算第 1 行。
 
+## 在 Vue 3 里修改重复货号
+
+把 [DuplicateSkus.vue](examples/DuplicateSkus.vue) 粘贴到 [Vue 演练场](https://play.vuejs.org/) 的 `App.vue`。示例用的是[第 4 份 CSV](fixtures/import-cases.json) 解析出的三件商品。货号既会重复，也能修改。同一份文件的记录起始行号保持不变，适合用作 `:key`。用计算属性统计每个货号出现的次数，重复的两行会一起更新。
+
+| 第 3 行的餐盘货号 | 通过数 | 警告所在的文件行 |
+| --- | --- | --- |
+| `00072` | 1 / 3 | 2 和 3 |
+| `00073` | 3 / 3 | 无 |
+| 先倒序再填 `00128` | 1 / 3 | 3 和 4 |
+
+清空餐盘货号，只有第 3 行提示必填。改填 `72` 就全部通过，因为编号按文本比较。可以在[在线导入器](https://rowseam.kanokeine.chatgpt.site/zh/?from=github&demo=products&case=04&ui=vue#import)用相同三件商品核对。执行 `node --test tests/sku-edits.test.mjs` 可单独核对检查器预期结果，不需要安装 Vue。
+
 ## 复现一张能打开但有问题的库存表
 
 示例有五件商品，其中两行商品编码相同，另有一行库存是半件。只看列数发现不了这些问题。以下示例均为虚构数据。

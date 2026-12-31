@@ -24,6 +24,18 @@ node --test tests/cases.test.mjs
 
 Each entry in [import-cases.json](fixtures/import-cases.json) pairs the source text with the expected IDs, passing row count and line-level issues, or the expected reason for stopping. To compare another importer, adapt `observe` in [cases.mjs](src/cases.mjs). The header is line 1.
 
+## Try a duplicate edit in Vue 3
+
+Paste [DuplicateSkus.vue](examples/DuplicateSkus.vue) into `App.vue` in the [Vue Playground](https://play.vuejs.org/). The example starts with the three parsed products in [fixture 04](fixtures/import-cases.json). A source line is stable within this file, so it makes a useful `:key`. The editable SKU can repeat or change. A computed count per SKU updates both members of each pair.
+
+| Plate SKU on line 3 | Ready | Warning lines |
+| --- | --- | --- |
+| `00072` | 1 of 3 | 2 and 3 |
+| `00073` | 3 of 3 | None |
+| `00128` after reversing the list | 1 of 3 | 3 and 4 |
+
+Clear the plate code and only line 3 should say **Required**. Try `72` and all three should pass. This exercise treats IDs as text. Use the [same three products in the browser importer](https://rowseam.kanokeine.chatgpt.site/?from=github&demo=products&case=04&ui=vue#import) to compare the warnings. Run `node --test tests/sku-edits.test.mjs` for the checker's expected results, independently of Vue.
+
 ## Reproduce a small import failure
 
 A supplier exports five products. Two rows share an SKU. A third contains half a unit of stock. A plain column-count check will accept all five rows.
