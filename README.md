@@ -14,7 +14,7 @@ cd rowseam-csv-check
 node check.mjs check fixtures/fields.json fixtures/needs-review.csv
 ```
 
-The first command that checks data intentionally exits with code 1.
+The check intentionally exits with code 1.
 
 ```text
 2 passed · 3 need attention · 3 issues
@@ -30,6 +30,8 @@ node check.mjs check fixtures/fields.json fixtures/corrected.csv
 ```
 
 The result is `5 passed · 0 need attention · 0 issues`. All fixture records are synthetic.
+
+You can also [download the two CSVs and field rules from the walkthrough](https://rowseam.kanokeine.chatgpt.site/guides/send-csv-template/?from=github). The browser checker can open those same rows in either Vue 3 or React for editing.
 
 ## Give a client a blank CSV and a way to check it
 
@@ -95,4 +97,4 @@ Malformed files throw an error. Validate your own business rules again before sa
 
 ## Related tools
 
-[Follow the five-row walkthrough](https://rowseam.kanokeine.chatgpt.site/guides/send-csv-template/?from=github) or [try interactive column mapping and row editing](https://rowseam.kanokeine.chatgpt.site/?from=github&demo=file#import). This repository provides the free checker. The editable Vue 3 and React importer components are a separate US$29 source kit.
+[Try interactive column mapping and row editing](https://rowseam.kanokeine.chatgpt.site/?from=github&demo=file#import). This repository provides the free checker. The editable Vue 3 and React importer components are a separate US$29 source kit.

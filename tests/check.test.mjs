@@ -137,6 +137,11 @@ test('CLI exits by outcome and never writes over a previous build', () => {
     assert.equal(JSON.parse(invalid.stdout).count, 3)
     assert(!invalid.stdout.includes('00109'))
     assert.equal(cli('check', fixture, 'fixtures/absent.csv').status, 2)
+    const single = join(dir, 'single.csv')
+    writeFileSync(single, head + '001,Product,2.5,2.00')
+    const one = cli('check', fixture, single)
+    assert.equal(one.status, 1)
+    assert.match(one.stdout, /1 needs attention · 1 issue\n/)
     const file = join(dir, 'fields.json'),
       out = join(dir, 'client')
     writeFileSync(

@@ -100,8 +100,11 @@
       const { total, valid, invalid, count, issues, truncated } = answer
       const good = invalid === 0
       $('summary').textContent = good
-        ? copy(`All ${total} rows passed`, `全部 ${total} 行通过检查`)
-        : copy(`${valid} passed · ${invalid} need attention`, `${valid} 行通过 · ${invalid} 行待修正`)
+        ? copy(total === 1 ? '1 row passed' : `All ${total} rows passed`, `全部 ${total} 行通过检查`)
+        : copy(
+            `${valid} passed · ${invalid} ${invalid === 1 ? 'needs' : 'need'} attention`,
+            `${valid} 行通过 · ${invalid} 行待修正`,
+          )
       $('results').classList.toggle('good', good)
       $('action').textContent = good
         ? copy(
@@ -109,7 +112,7 @@
             '文件符合当前规则。请按约定的方式交付 CSV。',
           )
         : copy(
-            `${count} issues. Use the line numbers from the original CSV. The list leaves out cell contents.`,
+            `${count} ${count === 1 ? 'issue' : 'issues'}. Use the line numbers from the original CSV. The list leaves out cell contents.`,
             `共 ${count} 个问题。行号对应原文件，清单不包含单元格内容。`,
           )
       $('errors').hidden = good

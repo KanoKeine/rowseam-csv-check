@@ -67,7 +67,7 @@ function run() {
     else {
       console.log(
         copy(
-          `${result.valid} passed · ${result.invalid} need attention · ${result.count} issues`,
+          `${result.valid} passed · ${result.invalid} ${result.invalid === 1 ? 'needs' : 'need'} attention · ${result.count} ${result.count === 1 ? 'issue' : 'issues'}`,
           `${result.valid} 行通过 · ${result.invalid} 行待修改 · ${result.count} 个问题`,
         ),
       )

@@ -29,6 +29,8 @@ node check.mjs check fixtures/fields.json fixtures/needs-review.csv --zh
 node check.mjs check fixtures/fields.json fixtures/corrected.csv --zh
 ```
 
+也可以在[库存实操教程](https://rowseam.kanokeine.chatgpt.site/zh/guides/send-csv-template/?from=github)直接下载两份 CSV 和字段配置。在网页检查工具里选好规则后，可以把相同的几行数据带进 Vue 3 或 React 组件修改。
+
 ## 生成客户填写包
 
 ```sh
@@ -75,6 +77,6 @@ node --test tests/check.test.mjs
 
 要在自己的 JavaScript 中调用，请参照[英文说明中的模块示例](README.md#automate-a-local-check)。入库前仍须在服务端校验业务规则。请勿将真实客户文件或私有字段发到公开的 Issue。
 
-[库存示例实操教程](https://rowseam.kanokeine.chatgpt.site/zh/guides/send-csv-template/?from=github) · [匹配列名、直接修改问题行](https://rowseam.kanokeine.chatgpt.site/zh/?from=github&demo=file#import)
+[匹配列名、直接修改问题行](https://rowseam.kanokeine.chatgpt.site/zh/?from=github&demo=file#import)
 
 本仓库只提供免费的独立检查工具。Vue 3 和 React 两套可编辑导入组件由单独的 29 美元源码包提供。
