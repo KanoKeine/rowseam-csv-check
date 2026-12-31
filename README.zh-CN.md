@@ -8,6 +8,12 @@
 
 ## 用八份 CSV 测试导入器
 
+**只有两条记录，为什么库存错在第 4 行？** [第 05 份 CSV](https://rowseam.kanokeine.chatgpt.site/zh/csv-import-test-files/?from=github#case-05) 的第一个品名占了两行。第二条记录从第 4 行开始，库存填了 `7.5`，这张库存表要求按整件计数。
+
+[![浏览器实测一行可用，另一行的 Stock 错误指向原文件第 4 行](screens/case-05-zh.jpg)](https://rowseam.kanokeine.chatgpt.site/zh/csv-import-test-files/?from=github#case-05)
+
+在 [Vue 3](https://rowseam.kanokeine.chatgpt.site/zh/?demo=products&ui=vue&case=05&from=github#import) 或 [React](https://rowseam.kanokeine.chatgpt.site/zh/?demo=products&ui=react&case=05&from=github#import) 中打开同一份示例，点「核对数据」。假设这份虚构库存实际有 7 件餐巾，把第 4 行的库存改成 `7` 并保存。两条记录都应通过，编号应保留为 `0020` 和 `0021`。
+
 [在浏览器中跑检查，下载八个原始文件](https://rowseam.kanokeine.chatgpt.site/zh/csv-import-test-files/?from=github)。包含前导零、引号内逗号、列顺序变化、重复编号、跨行单元格、必填项空缺、额外列和引号未闭合。最后两个文件应该被拒绝。ZIP 里另附字段规则和预期结果。
 
 也可以克隆仓库，直接执行下面的测试，无需安装依赖。
@@ -16,7 +22,7 @@
 node --test tests/cases.test.mjs
 ```
 
-[import-cases.json](fixtures/import-cases.json) 存放每份 CSV 的原文和预期结果。正常文件可核对编号、可用行数和具体问题，格式出错的文件可核对停止原因。要测自己的导入器，把 [cases.mjs](src/cases.mjs) 中的 `observe` 换成对你项目的调用。第 05 份文件里，表头算第 1 行，第一件商品的名称占两行，第二件商品从**原文件第 4 行**开始。
+[import-cases.json](fixtures/import-cases.json) 存放每份 CSV 的原文和预期结果。正常文件可核对编号、可用行数和具体问题，格式出错的文件可核对停止原因。要测自己的导入器，把 [cases.mjs](src/cases.mjs) 中的 `observe` 换成对你项目的调用。表头算第 1 行。
 
 ## 复现一张能打开但有问题的库存表
 

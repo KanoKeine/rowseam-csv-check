@@ -8,15 +8,21 @@ Validate a customer CSV locally, report the source lines that need attention and
 
 ## Run eight CSV import tests
 
+**Which line contains the invalid stock count?** In [case 05](https://rowseam.kanokeine.chatgpt.site/csv-import-test-files/?from=github#case-05) the product name spans two lines. The second record starts on line 4, where the count is `7.5`. The sample inventory rule requires whole units.
+
+[![The browser check reports one ready row and a stock error on physical line 4](screens/case-05-en.jpg)](https://rowseam.kanokeine.chatgpt.site/csv-import-test-files/?from=github#case-05)
+
+Open the same two rows in [Vue 3](https://rowseam.kanokeine.chatgpt.site/?demo=products&ui=vue&case=05&from=github#import) or [React](https://rowseam.kanokeine.chatgpt.site/?demo=products&ui=react&case=05&from=github#import). Choose **Review rows**. For this fictional example, edit the stock count on line 4 to `7` and save. Both rows should pass, with IDs `0020` and `0021` intact.
+
 [Run the browser checks and get the eight files](https://rowseam.kanokeine.chatgpt.site/csv-import-test-files/?from=github). The set covers leading zeros, quoted commas, shuffled columns, duplicate IDs, a multiline field, missing values, an extra column and a missing closing quote. In the last two cases, rejection is the expected behavior. The ZIP includes the CSVs, field rules and expected results.
 
-For a test runner with no external dependencies, clone this repository and run:
+After cloning this repository, run the checks directly with Node.js.
 
 ```sh
 node --test tests/cases.test.mjs
 ```
 
-Each entry in [import-cases.json](fixtures/import-cases.json) pairs the source text with the expected IDs, passing row count and line-level issues, or the expected reason for stopping. To compare another importer, adapt `observe` in [cases.mjs](src/cases.mjs). In case 05 the second record starts on **physical line 4** because the first product name takes two lines. The header is line 1.
+Each entry in [import-cases.json](fixtures/import-cases.json) pairs the source text with the expected IDs, passing row count and line-level issues, or the expected reason for stopping. To compare another importer, adapt `observe` in [cases.mjs](src/cases.mjs). The header is line 1.
 
 ## Reproduce a small import failure
 
