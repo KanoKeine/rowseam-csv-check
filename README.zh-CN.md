@@ -4,6 +4,8 @@
 
 [在浏览器试用库存示例](https://rowseam.kanokeine.chatgpt.site/zh/csv-template-generator/?from=github#try-csv) · [直接检查已有的 CSV](https://rowseam.kanokeine.chatgpt.site/zh/csv-validator/?from=github) · [English](README.md)
 
+**[下载离线练习包 · 26 KB](https://github.com/KanoKeine/rowseam-csv-check/releases/download/v1.0.0/Rowseam-CSV-Check-1.0.0.zip)**。解压后打开 `zh/check.html`，先选同目录下的 `needs-review.csv`，再选 `corrected.csv`。无需安装，所有商品均为虚构示例。
+
 ## 复现一张能打开但有问题的库存表
 
 示例有五件商品，其中两行商品编码相同，另有一行库存是半件。只看列数发现不了这些问题。以下示例均为虚构数据。
@@ -76,6 +78,22 @@ node --test tests/check.test.mjs
 退出码 0 表示通过或生成成功，1 表示存在行问题，2 表示输入、配置或运行条件有误。`--json` 输出总数和最多 1,000 个问题的行号、列名、规则和建议。文字模式最多列出 40 个。去掉 `--zh` 即为英文提示。界面语言不会改动表头。
 
 要在自己的 JavaScript 中调用，请参照[英文说明中的模块示例](README.md#automate-a-local-check)。入库前仍须在服务端校验业务规则。请勿将真实客户文件或私有字段发到公开的 Issue。
+
+## 检查只改一行后，另一行的警告是否消失
+
+[在 React 试用第二组商品](https://rowseam.kanokeine.chatgpt.site/zh/?demo=products&ui=react&from=github#import) 或 [在 Vue 3 试用](https://rowseam.kanokeine.chatgpt.site/zh/?demo=products&ui=vue&from=github#import)。这次供应商把编号列叫作 `Item code`。点击「核对数据」，分两次改动，逐步检查结果。
+
+| 操作 | 可用行数 | 待核实行 |
+| --- | ---: | --- |
+| 载入示例 | 2 | 第 3、4 行的编号都是 `00072`，第 5 行库存是 `7.5`。 |
+| 只把第 4 行盘子的编号改成 `00073` | 4 | 仅剩第 5 行。两条重复警告都应消失。 |
+| 把第 5 行的餐巾库存改成 `7` | 5 | 无。导出 JSON 时编号应保留五位。 |
+
+这里假设示例货主已经确认了更正值。处理真实数据时请先核实。若把盘子的编号改成 `00128`，第 4、6 行应同时提示重复。[两项回归测试](tests/inventory.test.mjs) 覆盖了这两种情况。要检查自己的导入器，可以替换测试里的 `review` 函数。
+
+```sh
+node --test tests/inventory.test.mjs
+```
 
 [匹配列名、直接修改问题行](https://rowseam.kanokeine.chatgpt.site/zh/?from=github&demo=file#import)
 

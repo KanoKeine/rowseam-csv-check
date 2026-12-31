@@ -4,6 +4,8 @@ Validate a customer CSV locally, report the source lines that need attention and
 
 [Try the inventory example in your browser](https://rowseam.kanokeine.chatgpt.site/csv-template-generator/?from=github#try-csv) · [Check an existing CSV](https://rowseam.kanokeine.chatgpt.site/csv-validator/?from=github) · [中文说明](README.zh-CN.md)
 
+**[Download the offline practice kit · 26 KB](https://github.com/KanoKeine/rowseam-csv-check/releases/download/v1.0.0/Rowseam-CSV-Check-1.0.0.zip)**. Extract it, open `en/check.html` and select `needs-review.csv`, then `corrected.csv`. No installation is needed. Both CSVs use fictional products.
+
 ## Reproduce a small import failure
 
 A supplier exports five products. Two rows share an SKU. A third contains half a unit of stock. A plain column-count check will accept all five rows.
@@ -94,6 +96,22 @@ console.log(result.invalid, result.issues.map(issue => issue.line))
 ```
 
 Malformed files throw an error. Validate your own business rules again before saving records. Do not paste real customer files or private headings into public issues.
+
+## Test what happens after one row changes
+
+[Run a second five-row example in React](https://rowseam.kanokeine.chatgpt.site/?demo=products&ui=react&from=github#import) or [try Vue 3](https://rowseam.kanokeine.chatgpt.site/?demo=products&ui=vue&from=github#import). This supplier calls its ID column `Item code`. Choose **Review rows**, then check the counts after each edit.
+
+| Action | Ready | Lines to review |
+| --- | ---: | --- |
+| Load the sample | 2 | 3 and 4 share `00072`. Line 5 contains `7.5` units. |
+| Change only the plate on line 4 to `00073` | 4 | Just line 5. Both duplicate warnings should clear. |
+| Set the napkin count on line 5 to `7` | 5 | None. The plate ID should retain all three leading zeros. |
+
+Use these confirmed corrections only for the fictional example. In a real file, verify the values before editing. Try `00128` for the plate and both lines 4 and 6 should be flagged instead. The [two regression tests](tests/inventory.test.mjs) check both outcomes. Adapt the `review` function to compare another importer.
+
+```sh
+node --test tests/inventory.test.mjs
+```
 
 ## Related tools
 
